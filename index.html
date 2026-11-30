@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Quick Expense" />
+  <meta name="theme-color" content="#156b54" />
+  <title>Quick Expense Logger</title>
+  <style>
+    :root {
+      --bg: #f4f7f5;
+      --surface: #ffffff;
+      --surface-alt: #eef5f0;
+      --text: #14221b;
+      --muted: #5a6d63;
+      --accent: #156b54;
+      --accent-dark: #0f513f;
+      --expense-bg: #fdecea;
+      --expense-fg: #b42318;
+      --income-bg: #e7f6ec;
+      --income-fg: #156b54;
+      --border: #d8e3dc;
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: calc(96px + env(safe-area-inset-bottom));
+    }
+
+    .app {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #16a34a;
+    }
+
+    .dot.offline {
+      background: #d97706;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 10px rgba(20, 34, 27, 0.04);
+    }
+
+    .type-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--surface-alt);
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+    }
+
+    .type-btn {
+      border: 0;
+      border-radius: 9px;
+      padding: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      background: transparent;
+      color: var(--muted);
+      transition: all 0.15s ease;
+    }
+
+    .type-btn.active.expense {
+      background: var(--expense-bg);
+      color: var(--expense-fg);
+    }
+
+    .type-btn.active.income {
+      background: var(--income-bg);
+      color: var(--income-fg);
+    }
+
+    .amount-box {
+      display: flex;
+      align-items: baseline;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 8px;
+      margin-bottom: 16px;
+    }
+
+    .amount-box:focus-within {
+      border-bottom-color: var(--accent);
+    }
+
+    .currency {
+      font-size: 26px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-right: 6px;
+    }
+
+    #amount {
+      width: 100%;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      font-size: 38px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--text);
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .chip.selected {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    input[type="text"],
+    input[type="date"],
+    input[type="url"] {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 15px;
+      color: var(--text);
+    }
+
+    input:focus {
+      outline: 2px solid rgba(21, 107, 84, 0.25);
+      border-color: var(--accent);
+    }
+
+    .submit-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+    }
+
+    .submit-inner {
+      max-width: 520px;
+      margin: 0 auto;
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      flex: 1;
+      border: 0;
+      border-radius: 14px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 700;
+      padding: 14px;
+      cursor: pointer;
+    }
+
+    .btn-primary:active {
+      background: var(--accent-dark);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+    }
+
+    .btn-secondary {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 0 14px;
+      cursor: pointer;
+    }
+
+    .toast {
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 12px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      display: none;
+    }
+
+    .toast.show {
+      display: block;
+    }
+
+    .toast.ok {
+      background: var(--income-bg);
+      color: var(--income-fg);
+    }
+
+    .toast.warn {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .toast.err {
+      background: var(--expense-bg);
+      color: var(--expense-fg);
+    }
+
+    .recent-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      gap: 10px;
+    }
+
+    .recent-item:last-child {
+      border-bottom: 0;
+    }
+
+    .recent-title {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .recent-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .recent-amt {
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .recent-amt.expense {
+      color: var(--expense-fg);
+    }
+
+    .recent-amt.income {
+      color: var(--income-fg);
+    }
+
+    details summary {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      list-style: none;
+    }
+
+    .help-text {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 8px;
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>Expense Logger</h1>
+      <div class="status-pill" id="statusPill">
+        <span class="dot" id="statusDot"></span>
+        <span id="statusText">Ready</span>
+      </div>
+    </header>
+
+    <div id="toast" class="toast"></div>
+
+    <form id="entryForm" class="card">
+      <div class="type-toggle">
+        <button type="button" class="type-btn expense active" id="btnExpense">Expense</button>
+        <button type="button" class="type-btn income" id="btnIncome">Income</button>
+      </div>
+
+      <div class="amount-box">
+        <span class="currency">$</span>
+        <input
+          type="number"
+          id="amount"
+          step="0.01"
+          min="0.01"
+          inputmode="decimal"
+          placeholder="0.00"
+          required
+        />
+      </div>
+
+      <label class="field-label">Category</label>
+      <div class="chips" id="categoryChips"></div>
+
+      <div class="row-2">
+        <div>
+          <label class="field-label" for="date">Date</label>
+          <input type="date" id="date" required />
+        </div>
+        <div>
+          <label class="field-label" for="description">Note / Merchant</label>
+          <input type="text" id="description" placeholder="e.g., Coffee, Groceries" />
+        </div>
+      </div>
+    </form>
+
+    <div class="card" id="queueCard" style="display: none;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+        <label class="field-label" style="margin: 0;">Queued Offline (<span id="queueCount">0</span>)</label>
+        <button type="button" class="chip selected" id="flushBtn">Sync Queue</button>
+      </div>
+      <div id="queueList"></div>
+    </div>
+
+    <div class="card">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+        <label class="field-label" style="margin: 0;">Recent Entries</label>
+        <button type="button" class="chip" id="refreshBtn">Refresh</button>
+      </div>
+      <div id="recentList">
+        <div class="recent-sub">Tap Refresh to load latest sheet entries.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <details id="settingsDetails">
+        <summary>Apps Script Web App URL</summary>
+        <div style="margin-top: 10px;">
+          <input
+            type="url"
+            id="webhookUrl"
+            placeholder="https://script.google.com/macros/s/.../exec"
+          />
+          <p class="help-text">
+            Paste your deployed Google Apps Script Web App URL once; it stays saved on this iPhone.
+          </p>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <div class="submit-bar">
+    <div class="submit-inner">
+      <button type="button" class="btn-secondary" id="clearBtn">Clear</button>
+      <button type="submit" form="entryForm" class="btn-primary" id="submitBtn">Save Entry</button>
+    </div>
+  </div>
+
+  <script>
+    // Optional: pre-fill your deployed Apps Script Web App URL between the quotes below
+    const DEFAULT_WEBHOOK_URL = '';
+
+    const CATEGORIES = {
+      Expense: [
+        'Dining & Food',
+        'Groceries',
+        'Transportation',
+        'Housing',
+        'Utilities',
+        'Shopping',
+        'Entertainment',
+        'Subscriptions',
+        'Healthcare',
+        'Personal Care'
+      ],
+      Income: [
+        'Salary',
+        'Freelance',
+        'Investments'
+      ]
+    };
+
+    const STORAGE_KEYS = {
+      webhook: 'expense_pwa_webhook_url',
+      queue: 'expense_pwa_offline_queue',
+      recent: 'expense_pwa_recent_cache'
+    };
+
+    let currentType = 'Expense';
+    let selectedCategory = CATEGORIES.Expense[0];
+
+    const amountEl = document.getElementById('amount');
+    const dateEl = document.getElementById('date');
+    const descEl = document.getElementById('description');
+    const chipsEl = document.getElementById('categoryChips');
+    const btnExpense = document.getElementById('btnExpense');
+    const btnIncome = document.getElementById('btnIncome');
+    const submitBtn = document.getElementById('submitBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const webhookEl = document.getElementById('webhookUrl');
+    const toastEl = document.getElementById('toast');
+    const statusDot = document.getElementById('statusDot');
+    const statusText = document.getElementById('statusText');
+    const queueCard = document.getElementById('queueCard');
+    const queueCount = document.getElementById('queueCount');
+    const queueList = document.getElementById('queueList');
+    const flushBtn = document.getElementById('flushBtn');
+    const recentList = document.getElementById('recentList');
+    const refreshBtn = document.getElementById('refreshBtn');
+
+    function todayISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatMoney(val) {
+      return Number(val || 0).toLocaleString(undefined, {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function showToast(msg, kind = 'ok') {
+      toastEl.textContent = msg;
+      toastEl.className = `toast show ${kind}`;
+      setTimeout(() => {
+        toastEl.className = 'toast';
+      }, 3200);
+    }
+
+    function updateOnlineStatus() {
+      const online = navigator.onLine;
+      statusDot.className = online ? 'dot' : 'dot offline';
+      statusText.textContent = online ? 'Online' : 'Offline';
+    }
+
+    function getWebhookUrl() {
+      return (webhookEl.value || localStorage.getItem(STORAGE_KEYS.webhook) || DEFAULT_WEBHOOK_URL).trim();
+    }
+
+    function getQueue() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEYS.queue) || '[]');
+      } catch {
+        return [];
+      }
+    }
+
+    function saveQueue(items) {
+      localStorage.setItem(STORAGE_KEYS.queue, JSON.stringify(items));
+      renderQueue();
+    }
+
+    function getRecentCache() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEYS.recent) || '[]');
+      } catch {
+        return [];
+      }
+    }
+
+    function saveRecentCache(items) {
+      localStorage.setItem(STORAGE_KEYS.recent, JSON.stringify(items.slice(0, 10)));
+      renderRecent(getRecentCache());
+    }
+
+    function renderQueue() {
+      const q = getQueue();
+      queueCount.textContent = q.length;
+      queueCard.style.display = q.length ? 'block' : 'none';
+      queueList.innerHTML = q
+        .map(
+          (item) => `
+          <div class="recent-item">
+            <div>
+              <div class="recent-title">${escapeHtml(item.category)}${item.description ? ' · ' + escapeHtml(item.description) : ''}</div>
+              <div class="recent-sub">${escapeHtml(item.date)} · ${escapeHtml(item.type)}</div>
+            </div>
+            <div class="recent-amt ${item.type.toLowerCase()}">$${formatMoney(item.amount)}</div>
+          </div>`
+        )
+        .join('');
+    }
+
+    function renderRecent(items) {
+      if (!items || !items.length) {
+        recentList.innerHTML = '<div class="recent-sub">No recent entries cached yet.</div>';
+        return;
+      }
+      recentList.innerHTML = items
+        .slice(0, 8)
+        .map(
+          (item) => `
+          <div class="recent-item">
+            <div>
+              <div class="recent-title">${escapeHtml(item.category)}${item.description ? ' · ' + escapeHtml(item.description) : ''}</div>
+              <div class="recent-sub">${escapeHtml(item.date)} · ${escapeHtml(item.type)}</div>
+            </div>
+            <div class="recent-amt ${String(item.type).toLowerCase()}">$${formatMoney(item.amount)}</div>
+          </div>`
+        )
+        .join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[m]));
+    }
+
+    function setType(type) {
+      currentType = type;
+      btnExpense.classList.toggle('active', type === 'Expense');
+      btnIncome.classList.toggle('active', type === 'Income');
+      selectedCategory = CATEGORIES[type][0];
+      renderChips();
+    }
+
+    function renderChips() {
+      const list = CATEGORIES[currentType];
+      chipsEl.innerHTML = '';
+      list.forEach((cat) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `chip ${cat === selectedCategory ? 'selected' : ''}`;
+        btn.textContent = cat;
+        btn.addEventListener('click', () => {
+          selectedCategory = cat;
+          renderChips();
+        });
+        chipsEl.appendChild(btn);
+      });
+    }
+
+    async function sendEntryToSheet(entry) {
+      const url = getWebhookUrl();
+      if (!url) {
+        throw new Error('Add your Apps Script Web App URL in settings first.');
+      }
+
+      // text/plain avoids CORS preflight issues with Google Apps Script Web Apps
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(entry)
+      });
+
+      const data = await res.json();
+      if (!data.ok) {
+        throw new Error(data.error || 'Failed to sync entry');
+      }
+      return data;
+    }
+
+    async function flushQueue() {
+      const q = getQueue();
+      if (!q.length) return;
+      const remaining = [];
+      let synced = 0;
+
+      for (const item of q) {
+        try {
+          await sendEntryToSheet(item);
+          synced++;
+        } catch {
+          remaining.push(item);
+        }
+      }
+
+      saveQueue(remaining);
+      if (synced > 0) {
+        showToast(`Synced ${synced} queued entry${synced > 1 ? 'ies' : ''} to Sheet.`, 'ok');
+        loadRecentFromSheet();
+      }
+    }
+
+    async function loadRecentFromSheet() {
+      const url = getWebhookUrl();
+      if (!url) {
+        showToast('Set your Apps Script Web App URL in settings.', 'warn');
+        return;
+      }
+      refreshBtn.disabled = true;
+      try {
+        const res = await fetch(`${url}?action=recent&_=${Date.now()}`);
+        const data = await res.json();
+        if (data.ok && Array.isArray(data.recent)) {
+          saveRecentCache(data.recent);
+          showToast('Updated recent entries.', 'ok');
+        } else {
+          showToast(data.error || 'Could not load recent entries.', 'err');
+        }
+      } catch {
+        showToast('Could not reach Apps Script endpoint.', 'warn');
+      } finally {
+        refreshBtn.disabled = false;
+      }
+    }
+
+    document.getElementById('entryForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const amount = parseFloat(amountEl.value);
+      if (!amount || amount <= 0) {
+        showToast('Enter a valid amount.', 'err');
+        return;
+      }
+
+      const entry = {
+        date: dateEl.value || todayISO(),
+        category: selectedCategory,
+        description: descEl.value.trim(),
+        type: currentType,
+        amount: Number(amount.toFixed(2))
+      };
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Saving...';
+
+      try {
+        await sendEntryToSheet(entry);
+        const updatedRecent = [entry, ...getRecentCache()];
+        saveRecentCache(updatedRecent);
+        amountEl.value = '';
+        descEl.value = '';
+        showToast(`Logged $${formatMoney(entry.amount)} (${entry.category})`, 'ok');
+      } catch (err) {
+        if (!navigator.onLine || /Failed to fetch|NetworkError/i.test(err.message)) {
+          const q = getQueue();
+          q.push(entry);
+          saveQueue(q);
+          amountEl.value = '';
+          descEl.value = '';
+          showToast('Saved offline — will sync when online.', 'warn');
+        } else {
+          showToast(err.message, 'err');
+        }
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Save Entry';
+      }
+    });
+
+    clearBtn.addEventListener('click', () => {
+      amountEl.value = '';
+      descEl.value = '';
+      dateEl.value = todayISO();
+      amountEl.focus();
+    });
+
+    btnExpense.addEventListener('click', () => setType('Expense'));
+    btnIncome.addEventListener('click', () => setType('Income'));
+    flushBtn.addEventListener('click', flushQueue);
+    refreshBtn.addEventListener('click', loadRecentFromSheet);
+
+    webhookEl.addEventListener('change', () => {
+      localStorage.setItem(STORAGE_KEYS.webhook, webhookEl.value.trim());
+    });
+
+    window.addEventListener('online', () => {
+      updateOnlineStatus();
+      flushQueue();
+    });
+    window.addEventListener('offline', updateOnlineStatus);
+
+    // Initialize
+    dateEl.value = todayISO();
+    const savedUrl = localStorage.getItem(STORAGE_KEYS.webhook) || DEFAULT_WEBHOOK_URL;
+    if (savedUrl) {
+      webhookEl.value = savedUrl;
+    } else {
+      document.getElementById('settingsDetails').open = true;
+    }
+    updateOnlineStatus();
+    renderChips();
+    renderQueue();
+    renderRecent(getRecentCache());
+    if (savedUrl && navigator.onLine) {
+      loadRecentFromSheet();
+    }
+  </script>
+</body>
+</html>
