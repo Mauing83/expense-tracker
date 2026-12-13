@@ -2,27 +2,30 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
+  <!-- Responsive viewport with iPhone safe-area support -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <!-- iOS Home Screen standalone app metadata -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Quick Expense" />
   <meta name="theme-color" content="#156b54" />
   <title>Quick Expense Logger</title>
+  <script src="https://cdn.tailwindcss.com"></script>
   <style>
+    /* Theme tokens and iPhone safe-area spacing */
     :root {
-      --bg: #f4f7f5;
+      --bg: #f3f7f5;
       --surface: #ffffff;
-      --surface-alt: #eef5f0;
-      --text: #14221b;
-      --muted: #5a6d63;
+      --surface-alt: #eaf3ee;
+      --text: #122119;
+      --muted: #556b5f;
       --accent: #156b54;
-      --accent-dark: #0f513f;
+      --accent-dark: #0e4e3d;
       --expense-bg: #fdecea;
       --expense-fg: #b42318;
-      --income-bg: #e7f6ec;
+      --income-bg: #e5f6ec;
       --income-fg: #156b54;
-      --border: #d8e3dc;
-      --radius: 16px;
+      --border: #d4e2da;
     }
 
     * {
@@ -32,336 +35,154 @@
 
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
       color: var(--text);
       padding-top: env(safe-area-inset-top);
-      padding-bottom: calc(96px + env(safe-area-inset-bottom));
+      padding-bottom: calc(104px + env(safe-area-inset-bottom));
+      overflow-x: hidden;
     }
 
-    .app {
-      max-width: 520px;
-      margin: 0 auto;
-      padding: 16px;
-    }
-
-    header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 14px;
-    }
-
-    h1 {
-      margin: 0;
-      font-size: 20px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-    }
-
-    .status-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 12px;
-      font-weight: 600;
-      padding: 6px 10px;
-      border-radius: 999px;
-      background: var(--surface);
+    .app-card {
+      background-color: var(--surface);
       border: 1px solid var(--border);
-      color: var(--muted);
-    }
-
-    .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #16a34a;
-    }
-
-    .dot.offline {
-      background: #d97706;
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
-      margin-bottom: 14px;
-      box-shadow: 0 2px 10px rgba(20, 34, 27, 0.04);
+      border-radius: 16px;
+      box-shadow: 0 2px 10px rgba(18, 33, 25, 0.04);
     }
 
     .type-toggle {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      background: var(--surface-alt);
-      padding: 4px;
+      background-color: var(--surface-alt);
       border-radius: 12px;
-      margin-bottom: 16px;
+      padding: 4px;
     }
 
     .type-btn {
-      border: 0;
       border-radius: 9px;
-      padding: 10px;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-      background: transparent;
-      color: var(--muted);
       transition: all 0.15s ease;
+      color: var(--muted);
     }
 
     .type-btn.active.expense {
-      background: var(--expense-bg);
+      background-color: var(--expense-bg);
       color: var(--expense-fg);
     }
 
     .type-btn.active.income {
-      background: var(--income-bg);
+      background-color: var(--income-bg);
       color: var(--income-fg);
     }
 
-    .amount-box {
-      display: flex;
-      align-items: baseline;
+    .amount-underline {
       border-bottom: 2px solid var(--border);
-      padding-bottom: 8px;
-      margin-bottom: 16px;
+      transition: border-color 0.15s ease;
     }
 
-    .amount-box:focus-within {
+    .amount-underline:focus-within {
       border-bottom-color: var(--accent);
     }
 
-    .currency {
-      font-size: 26px;
-      font-weight: 600;
-      color: var(--muted);
-      margin-right: 6px;
-    }
-
-    #amount {
-      width: 100%;
-      border: 0;
-      outline: 0;
-      background: transparent;
-      font-size: 38px;
-      font-weight: 700;
-      letter-spacing: -0.03em;
-      color: var(--text);
-    }
-
-    label.field-label {
-      display: block;
-      font-size: 12px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--muted);
-      margin-bottom: 8px;
-    }
-
-    .chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 16px;
-    }
-
-    .chip {
+    .category-chip {
       border: 1px solid var(--border);
-      background: var(--surface);
+      background-color: var(--surface);
       color: var(--text);
-      padding: 8px 12px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
+      border-radius: 9999px;
+      transition: all 0.15s ease;
     }
 
-    .chip.selected {
-      background: var(--accent);
+    .category-chip.selected {
+      background-color: var(--accent);
       border-color: var(--accent);
       color: #ffffff;
     }
 
-    .row-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
-    input[type="text"],
-    input[type="date"],
-    input[type="url"] {
-      width: 100%;
-      padding: 12px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      font-size: 15px;
-      color: var(--text);
-    }
-
-    input:focus {
-      outline: 2px solid rgba(21, 107, 84, 0.25);
-      border-color: var(--accent);
-    }
-
-    .submit-bar {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background: rgba(255, 255, 255, 0.94);
+    .submit-dock {
+      background-color: rgba(255, 255, 255, 0.94);
       backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       border-top: 1px solid var(--border);
-      padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+      padding-bottom: calc(12px + env(safe-area-inset-bottom));
     }
 
-    .submit-inner {
-      max-width: 520px;
-      margin: 0 auto;
-      display: flex;
-      gap: 10px;
-    }
-
-    .btn-primary {
-      flex: 1;
-      border: 0;
-      border-radius: 14px;
-      background: var(--accent);
+    .btn-emerald {
+      background-color: var(--accent);
       color: #ffffff;
-      font-size: 16px;
-      font-weight: 700;
-      padding: 14px;
-      cursor: pointer;
+      border-radius: 14px;
     }
 
-    .btn-primary:active {
-      background: var(--accent-dark);
+    .btn-emerald:active {
+      background-color: var(--accent-dark);
     }
 
-    .btn-primary:disabled {
+    .btn-emerald:disabled {
       opacity: 0.6;
     }
 
-    .btn-secondary {
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      background: var(--surface);
-      color: var(--text);
-      font-size: 14px;
-      font-weight: 600;
-      padding: 0 14px;
-      cursor: pointer;
-    }
-
-    .toast {
-      font-size: 13px;
-      font-weight: 600;
-      padding: 10px 12px;
+    .toast-banner {
       border-radius: 12px;
-      margin-bottom: 12px;
       display: none;
     }
 
-    .toast.show {
+    .toast-banner.show {
       display: block;
     }
 
-    .toast.ok {
-      background: var(--income-bg);
+    .toast-banner.ok {
+      background-color: var(--income-bg);
       color: var(--income-fg);
     }
 
-    .toast.warn {
-      background: #fef3c7;
+    .toast-banner.warn {
+      background-color: #fef3c7;
       color: #92400e;
     }
 
-    .toast.err {
-      background: var(--expense-bg);
+    .toast-banner.err {
+      background-color: var(--expense-bg);
       color: var(--expense-fg);
     }
 
-    .recent-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px 0;
-      border-bottom: 1px solid var(--border);
-      gap: 10px;
-    }
-
-    .recent-item:last-child {
-      border-bottom: 0;
-    }
-
-    .recent-title {
-      font-size: 14px;
-      font-weight: 600;
-    }
-
-    .recent-sub {
-      font-size: 12px;
-      color: var(--muted);
-    }
-
-    .recent-amt {
-      font-size: 14px;
-      font-weight: 700;
-      white-space: nowrap;
-    }
-
-    .recent-amt.expense {
+    .amt-expense {
       color: var(--expense-fg);
     }
 
-    .recent-amt.income {
+    .amt-income {
       color: var(--income-fg);
-    }
-
-    details summary {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--muted);
-      cursor: pointer;
-      list-style: none;
-    }
-
-    .help-text {
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 8px;
-      line-height: 1.4;
     }
   </style>
 </head>
 <body>
-  <div class="app">
-    <header>
-      <h1>Expense Logger</h1>
-      <div class="status-pill" id="statusPill">
-        <span class="dot" id="statusDot"></span>
+  <!-- Main mobile-first container -->
+  <div class="w-full max-w-lg mx-auto px-4 pt-4">
+    <!-- Top Header & Connectivity Status -->
+    <header class="flex items-center justify-between mb-4">
+      <h1 class="text-xl font-bold tracking-tight">Expense Logger</h1>
+      <div
+        id="statusPill"
+        class="inline-flex items-center gap-2 text-xs font-semibold px-3 py-1.5 rounded-full app-card text-[color:var(--muted)]"
+      >
+        <span id="statusDot" class="w-2 h-2 rounded-full bg-emerald-600"></span>
         <span id="statusText">Ready</span>
       </div>
     </header>
 
-    <div id="toast" class="toast"></div>
+    <!-- Status / Feedback Banner -->
+    <div id="toast" class="toast-banner text-xs font-semibold px-3.5 py-2.5 mb-3" role="status" aria-live="polite"></div>
 
-    <form id="entryForm" class="card">
-      <div class="type-toggle">
-        <button type="button" class="type-btn expense active" id="btnExpense">Expense</button>
-        <button type="button" class="type-btn income" id="btnIncome">Income</button>
+    <!-- Primary Entry Form -->
+    <form id="entryForm" class="app-card p-4 mb-3.5">
+      <!-- Expense / Income Segmented Toggle -->
+      <div class="type-toggle grid grid-cols-2 gap-2 mb-4">
+        <button type="button" id="btnExpense" class="type-btn expense active py-2.5 px-3 text-sm font-bold cursor-pointer">
+          Expense
+        </button>
+        <button type="button" id="btnIncome" class="type-btn income py-2.5 px-3 text-sm font-bold cursor-pointer">
+          Income
+        </button>
       </div>
 
-      <div class="amount-box">
-        <span class="currency">$</span>
+      <!-- Large Thumb-Friendly Amount Input -->
+      <div class="amount-underline flex items-baseline pb-2 mb-4">
+        <span class="text-2xl font-semibold text-[color:var(--muted)] mr-1.5">$</span>
         <input
           type="number"
           id="amount"
@@ -370,70 +191,118 @@
           inputmode="decimal"
           placeholder="0.00"
           required
+          class="w-full bg-transparent border-0 outline-none text-4xl font-bold tracking-tight text-[color:var(--text)]"
         />
       </div>
 
-      <label class="field-label">Category</label>
-      <div class="chips" id="categoryChips"></div>
+      <!-- Quick Category Chips -->
+      <label class="block text-xs font-bold uppercase tracking-wider text-[color:var(--muted)] mb-2">
+        Category
+      </label>
+      <div id="categoryChips" class="flex flex-wrap gap-2 mb-4"></div>
 
-      <div class="row-2">
+      <!-- Date & Note Inputs -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
-          <label class="field-label" for="date">Date</label>
-          <input type="date" id="date" required />
+          <label for="date" class="block text-xs font-bold uppercase tracking-wider text-[color:var(--muted)] mb-1.5">
+            Date
+          </label>
+          <input
+            type="date"
+            id="date"
+            required
+            class="w-full px-3 py-2.5 rounded-xl border border-[color:var(--border)] bg-[color:var(--surface)] text-sm text-[color:var(--text)] focus:outline-none"
+          />
         </div>
         <div>
-          <label class="field-label" for="description">Note / Merchant</label>
-          <input type="text" id="description" placeholder="e.g., Coffee, Groceries" />
+          <label for="description" class="block text-xs font-bold uppercase tracking-wider text-[color:var(--muted)] mb-1.5">
+            Note / Merchant
+          </label>
+          <input
+            type="text"
+            id="description"
+            placeholder="e.g., Coffee, Groceries"
+            class="w-full px-3 py-2.5 rounded-xl border border-[color:var(--border)] bg-[color:var(--surface)] text-sm text-[color:var(--text)] focus:outline-none"
+          />
         </div>
       </div>
     </form>
 
-    <div class="card" id="queueCard" style="display: none;">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-        <label class="field-label" style="margin: 0;">Queued Offline (<span id="queueCount">0</span>)</label>
-        <button type="button" class="chip selected" id="flushBtn">Sync Queue</button>
+    <!-- Offline Queue Card (Hidden unless items are queued) -->
+    <div id="queueCard" class="app-card p-4 mb-3.5 hidden">
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-xs font-bold uppercase tracking-wider text-[color:var(--muted)]">
+          Queued Offline (<span id="queueCount">0</span>)
+        </span>
+        <button type="button" id="flushBtn" class="category-chip selected px-3 py-1 text-xs font-semibold cursor-pointer">
+          Sync Queue
+        </button>
       </div>
-      <div id="queueList"></div>
+      <div id="queueList" class="divide-y divide-[color:var(--border)]"></div>
     </div>
 
-    <div class="card">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-        <label class="field-label" style="margin: 0;">Recent Entries</label>
-        <button type="button" class="chip" id="refreshBtn">Refresh</button>
+    <!-- Recent Entries Card -->
+    <div class="app-card p-4 mb-3.5">
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-xs font-bold uppercase tracking-wider text-[color:var(--muted)]">
+          Recent Entries
+        </span>
+        <button type="button" id="refreshBtn" class="category-chip px-3 py-1 text-xs font-semibold cursor-pointer">
+          Refresh
+        </button>
       </div>
-      <div id="recentList">
-        <div class="recent-sub">Tap Refresh to load latest sheet entries.</div>
+      <div id="recentList" class="divide-y divide-[color:var(--border)]">
+        <div class="text-xs text-[color:var(--muted)] py-1">Tap Refresh to load latest sheet entries.</div>
       </div>
     </div>
 
-    <div class="card">
+    <!-- Collapsible Apps Script Web App URL Settings -->
+    <div class="app-card p-4">
       <details id="settingsDetails">
-        <summary>Apps Script Web App URL</summary>
-        <div style="margin-top: 10px;">
+        <summary class="text-xs font-bold uppercase tracking-wider text-[color:var(--muted)] cursor-pointer select-none">
+          Apps Script Web App URL
+        </summary>
+        <div class="mt-3">
           <input
             type="url"
             id="webhookUrl"
             placeholder="https://script.google.com/macros/s/.../exec"
+            class="w-full px-3 py-2.5 rounded-xl border border-[color:var(--border)] bg-[color:var(--surface)] text-sm text-[color:var(--text)] focus:outline-none"
           />
-          <p class="help-text">
-            Paste your deployed Google Apps Script Web App URL once; it stays saved on this iPhone.
+          <p class="text-xs text-[color:var(--muted)] mt-2 leading-relaxed">
+            Paste your deployed Google Apps Script Web App URL once; it stays saved locally on this device.
           </p>
         </div>
       </details>
     </div>
   </div>
 
-  <div class="submit-bar">
-    <div class="submit-inner">
-      <button type="button" class="btn-secondary" id="clearBtn">Clear</button>
-      <button type="submit" form="entryForm" class="btn-primary" id="submitBtn">Save Entry</button>
+  <!-- Sticky Bottom Thumb-Friendly Action Bar -->
+  <div class="submit-dock fixed inset-x-0 bottom-0 pt-3 px-4">
+    <div class="max-w-lg mx-auto flex items-center gap-2.5">
+      <button
+        type="button"
+        id="clearBtn"
+        class="px-4 py-3.5 rounded-2xl border border-[color:var(--border)] bg-[color:var(--surface)] text-sm font-semibold text-[color:var(--text)] cursor-pointer"
+      >
+        Clear
+      </button>
+      <button
+        type="submit"
+        form="entryForm"
+        id="submitBtn"
+        class="btn-emerald flex-1 py-3.5 px-4 text-base font-bold cursor-pointer"
+      >
+        Save Entry
+      </button>
     </div>
   </div>
 
   <script>
-    // Optional: pre-fill your deployed Apps Script Web App URL between the quotes below
+    // Optional default Apps Script endpoint if you want to hardcode it
     const DEFAULT_WEBHOOK_URL = '';
 
+    // Categories aligned with the user's Google Sheets Expense Tracker
     const CATEGORIES = {
       Expense: [
         'Dining & Food',
@@ -462,7 +331,9 @@
 
     let currentType = 'Expense';
     let selectedCategory = CATEGORIES.Expense[0];
+    let toastTimer = null;
 
+    // DOM element references
     const amountEl = document.getElementById('amount');
     const dateEl = document.getElementById('date');
     const descEl = document.getElementById('description');
@@ -482,6 +353,7 @@
     const recentList = document.getElementById('recentList');
     const refreshBtn = document.getElementById('refreshBtn');
 
+    // Return today's date as YYYY-MM-DD in local time
     function todayISO() {
       const now = new Date();
       const y = now.getFullYear();
@@ -490,6 +362,7 @@
       return `${y}-${m}-${d}`;
     }
 
+    // Format numeric values as currency
     function formatMoney(val) {
       return Number(val || 0).toLocaleString(undefined, {
         minimumFractionDigits: 2,
@@ -497,98 +370,125 @@
       });
     }
 
-    function showToast(msg, kind = 'ok') {
-      toastEl.textContent = msg;
-      toastEl.className = `toast show ${kind}`;
-      setTimeout(() => {
-        toastEl.className = 'toast';
-      }, 3200);
-    }
-
-    function updateOnlineStatus() {
-      const online = navigator.onLine;
-      statusDot.className = online ? 'dot' : 'dot offline';
-      statusText.textContent = online ? 'Online' : 'Offline';
-    }
-
-    function getWebhookUrl() {
-      return (webhookEl.value || localStorage.getItem(STORAGE_KEYS.webhook) || DEFAULT_WEBHOOK_URL).trim();
-    }
-
-    function getQueue() {
-      try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEYS.queue) || '[]');
-      } catch {
-        return [];
-      }
-    }
-
-    function saveQueue(items) {
-      localStorage.setItem(STORAGE_KEYS.queue, JSON.stringify(items));
-      renderQueue();
-    }
-
-    function getRecentCache() {
-      try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEYS.recent) || '[]');
-      } catch {
-        return [];
-      }
-    }
-
-    function saveRecentCache(items) {
-      localStorage.setItem(STORAGE_KEYS.recent, JSON.stringify(items.slice(0, 10)));
-      renderRecent(getRecentCache());
-    }
-
-    function renderQueue() {
-      const q = getQueue();
-      queueCount.textContent = q.length;
-      queueCard.style.display = q.length ? 'block' : 'none';
-      queueList.innerHTML = q
-        .map(
-          (item) => `
-          <div class="recent-item">
-            <div>
-              <div class="recent-title">${escapeHtml(item.category)}${item.description ? ' · ' + escapeHtml(item.description) : ''}</div>
-              <div class="recent-sub">${escapeHtml(item.date)} · ${escapeHtml(item.type)}</div>
-            </div>
-            <div class="recent-amt ${item.type.toLowerCase()}">$${formatMoney(item.amount)}</div>
-          </div>`
-        )
-        .join('');
-    }
-
-    function renderRecent(items) {
-      if (!items || !items.length) {
-        recentList.innerHTML = '<div class="recent-sub">No recent entries cached yet.</div>';
-        return;
-      }
-      recentList.innerHTML = items
-        .slice(0, 8)
-        .map(
-          (item) => `
-          <div class="recent-item">
-            <div>
-              <div class="recent-title">${escapeHtml(item.category)}${item.description ? ' · ' + escapeHtml(item.description) : ''}</div>
-              <div class="recent-sub">${escapeHtml(item.date)} · ${escapeHtml(item.type)}</div>
-            </div>
-            <div class="recent-amt ${String(item.type).toLowerCase()}">$${formatMoney(item.amount)}</div>
-          </div>`
-        )
-        .join('');
-    }
-
+    // Escape strings before inserting into HTML
     function escapeHtml(str) {
-      return String(str || '').replace(/[&<>"']/g, (m) => ({
+      return String(str || '').replace(/[&<>"']/g, (ch) => ({
         '&': '&amp;',
         '<': '&lt;',
         '>': '&gt;',
         '"': '&quot;',
         "'": '&#39;'
-      }[m]));
+      }[ch]));
     }
 
+    // Display a temporary feedback banner
+    function showToast(msg, kind = 'ok') {
+      toastEl.textContent = msg;
+      toastEl.className = `toast-banner show ${kind}`;
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.className = 'toast-banner';
+      }, 3200);
+    }
+
+    // Update online/offline status indicator
+    function updateOnlineStatus() {
+      const online = navigator.onLine;
+      statusDot.className = online ? 'w-2 h-2 rounded-full bg-emerald-600' : 'w-2 h-2 rounded-full bg-amber-500';
+      statusText.textContent = online ? 'Online' : 'Offline';
+    }
+
+    // Read saved or default webhook URL
+    function getWebhookUrl() {
+      return (webhookEl.value || localStorage.getItem(STORAGE_KEYS.webhook) || DEFAULT_WEBHOOK_URL).trim();
+    }
+
+    // Offline queue persistence helpers
+    function getQueue() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEYS.queue) || '[]');
+      } catch (err) {
+        return [];
+      }
+    }
+
+    function saveQueue(items) {
+      try {
+        localStorage.setItem(STORAGE_KEYS.queue, JSON.stringify(items));
+      } catch (err) {
+        showToast('Could not update offline queue storage.', 'err');
+      }
+      renderQueue();
+    }
+
+    // Recent entries cache helpers
+    function getRecentCache() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEYS.recent) || '[]');
+      } catch (err) {
+        return [];
+      }
+    }
+
+    function saveRecentCache(items) {
+      try {
+        localStorage.setItem(STORAGE_KEYS.recent, JSON.stringify(items.slice(0, 10)));
+      } catch (err) {
+        // Ignore storage quota errors on cache
+      }
+      renderRecent(getRecentCache());
+    }
+
+    // Render queued offline items
+    function renderQueue() {
+      const q = getQueue();
+      queueCount.textContent = q.length;
+      if (!q.length) {
+        queueCard.classList.add('hidden');
+        queueList.innerHTML = '';
+        return;
+      }
+      queueCard.classList.remove('hidden');
+      queueList.innerHTML = q
+        .map((item) => {
+          const kindClass = String(item.type || 'Expense').toLowerCase() === 'income' ? 'amt-income' : 'amt-expense';
+          return `
+            <div class="flex items-center justify-between gap-2.5 py-2.5">
+              <div>
+                <div class="text-sm font-semibold">${escapeHtml(item.category)}${item.description ? ' · ' + escapeHtml(item.description) : ''}</div>
+                <div class="text-xs text-[color:var(--muted)]">${escapeHtml(item.date)} · ${escapeHtml(item.type)}</div>
+              </div>
+              <div class="text-sm font-bold whitespace-nowrap ${kindClass}">$${formatMoney(item.amount)}</div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    // Render recent entries list
+    function renderRecent(items) {
+      if (!items || !items.length) {
+        recentList.innerHTML = '<div class="text-xs text-[color:var(--muted)] py-1">No recent entries cached yet.</div>';
+        return;
+      }
+      recentList.innerHTML = items
+        .slice(0, 8)
+        .map((item) => {
+          const kindClass = String(item.type || 'Expense').toLowerCase() === 'income' ? 'amt-income' : 'amt-expense';
+          return `
+            <div class="flex items-center justify-between gap-2.5 py-2.5">
+              <div>
+                <div class="text-sm font-semibold">${escapeHtml(item.category)}${item.description ? ' · ' + escapeHtml(item.description) : ''}</div>
+                <div class="text-xs text-[color:var(--muted)]">${escapeHtml(item.date)} · ${escapeHtml(item.type)}</div>
+              </div>
+              <div class="text-sm font-bold whitespace-nowrap ${kindClass}">$${formatMoney(item.amount)}</div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    // Switch between Expense and Income
     function setType(type) {
       currentType = type;
       btnExpense.classList.toggle('active', type === 'Expense');
@@ -597,13 +497,14 @@
       renderChips();
     }
 
+    // Render category chips for the active transaction type
     function renderChips() {
-      const list = CATEGORIES[currentType];
+      const list = CATEGORIES[currentType] || [];
       chipsEl.innerHTML = '';
       list.forEach((cat) => {
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = `chip ${cat === selectedCategory ? 'selected' : ''}`;
+        btn.className = `category-chip px-3 py-2 text-xs font-semibold cursor-pointer ${cat === selectedCategory ? 'selected' : ''}`;
         btn.textContent = cat;
         btn.addEventListener('click', () => {
           selectedCategory = cat;
@@ -613,13 +514,14 @@
       });
     }
 
+    // Send a single entry to the Google Apps Script Web App
     async function sendEntryToSheet(entry) {
       const url = getWebhookUrl();
       if (!url) {
         throw new Error('Add your Apps Script Web App URL in settings first.');
       }
 
-      // text/plain avoids CORS preflight issues with Google Apps Script Web Apps
+      // Use text/plain to avoid CORS preflight redirects on Apps Script Web Apps
       const res = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -633,17 +535,19 @@
       return data;
     }
 
+    // Flush queued offline entries to Google Sheets
     async function flushQueue() {
       const q = getQueue();
       if (!q.length) return;
+
       const remaining = [];
       let synced = 0;
 
       for (const item of q) {
         try {
           await sendEntryToSheet(item);
-          synced++;
-        } catch {
+          synced += 1;
+        } catch (err) {
           remaining.push(item);
         }
       }
@@ -651,38 +555,41 @@
       saveQueue(remaining);
       if (synced > 0) {
         showToast(`Synced ${synced} queued entry${synced > 1 ? 'ies' : ''} to Sheet.`, 'ok');
-        loadRecentFromSheet();
+        loadRecentFromSheet(true);
       }
     }
 
-    async function loadRecentFromSheet() {
+    // Fetch recent entries from Google Apps Script GET endpoint
+    async function loadRecentFromSheet(silent = false) {
       const url = getWebhookUrl();
       if (!url) {
-        showToast('Set your Apps Script Web App URL in settings.', 'warn');
+        if (!silent) showToast('Set your Apps Script Web App URL in settings.', 'warn');
         return;
       }
+
       refreshBtn.disabled = true;
       try {
         const res = await fetch(`${url}?action=recent&_=${Date.now()}`);
         const data = await res.json();
         if (data.ok && Array.isArray(data.recent)) {
           saveRecentCache(data.recent);
-          showToast('Updated recent entries.', 'ok');
-        } else {
+          if (!silent) showToast('Updated recent entries.', 'ok');
+        } else if (!silent) {
           showToast(data.error || 'Could not load recent entries.', 'err');
         }
-      } catch {
-        showToast('Could not reach Apps Script endpoint.', 'warn');
+      } catch (err) {
+        if (!silent) showToast('Could not reach Apps Script endpoint.', 'warn');
       } finally {
         refreshBtn.disabled = false;
       }
     }
 
+    // Handle form submission
     document.getElementById('entryForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const amount = parseFloat(amountEl.value);
-      if (!amount || amount <= 0) {
-        showToast('Enter a valid amount.', 'err');
+      if (isNaN(amount) || amount <= 0) {
+        showToast('Enter a valid amount greater than 0.', 'err');
         return;
       }
 
@@ -699,8 +606,7 @@
 
       try {
         await sendEntryToSheet(entry);
-        const updatedRecent = [entry, ...getRecentCache()];
-        saveRecentCache(updatedRecent);
+        saveRecentCache([entry, ...getRecentCache()]);
         amountEl.value = '';
         descEl.value = '';
         showToast(`Logged $${formatMoney(entry.amount)} (${entry.category})`, 'ok');
@@ -721,6 +627,7 @@
       }
     });
 
+    // Clear form fields back to defaults
     clearBtn.addEventListener('click', () => {
       amountEl.value = '';
       descEl.value = '';
@@ -731,10 +638,15 @@
     btnExpense.addEventListener('click', () => setType('Expense'));
     btnIncome.addEventListener('click', () => setType('Income'));
     flushBtn.addEventListener('click', flushQueue);
-    refreshBtn.addEventListener('click', loadRecentFromSheet);
+    refreshBtn.addEventListener('click', () => loadRecentFromSheet(false));
 
     webhookEl.addEventListener('change', () => {
-      localStorage.setItem(STORAGE_KEYS.webhook, webhookEl.value.trim());
+      try {
+        localStorage.setItem(STORAGE_KEYS.webhook, webhookEl.value.trim());
+        showToast('Saved Apps Script URL.', 'ok');
+      } catch (err) {
+        showToast('Could not save URL locally.', 'err');
+      }
     });
 
     window.addEventListener('online', () => {
@@ -743,21 +655,23 @@
     });
     window.addEventListener('offline', updateOnlineStatus);
 
-    // Initialize
-    dateEl.value = todayISO();
-    const savedUrl = localStorage.getItem(STORAGE_KEYS.webhook) || DEFAULT_WEBHOOK_URL;
-    if (savedUrl) {
-      webhookEl.value = savedUrl;
-    } else {
-      document.getElementById('settingsDetails').open = true;
-    }
-    updateOnlineStatus();
-    renderChips();
-    renderQueue();
-    renderRecent(getRecentCache());
-    if (savedUrl && navigator.onLine) {
-      loadRecentFromSheet();
-    }
+    // Initialize app state on load
+    window.addEventListener('DOMContentLoaded', () => {
+      dateEl.value = todayISO();
+      const savedUrl = localStorage.getItem(STORAGE_KEYS.webhook) || DEFAULT_WEBHOOK_URL;
+      if (savedUrl) {
+        webhookEl.value = savedUrl;
+      } else {
+        document.getElementById('settingsDetails').open = true;
+      }
+      updateOnlineStatus();
+      renderChips();
+      renderQueue();
+      renderRecent(getRecentCache());
+      if (savedUrl && navigator.onLine) {
+        loadRecentFromSheet(true);
+      }
+    });
   </script>
 </body>
 </html>
